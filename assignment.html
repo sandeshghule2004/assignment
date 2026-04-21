@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Online Assignment Submission</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --bg:#0f1724;
+            --card:#0b1220;
+            --accent1:#6ee7b7;
+            --accent2:#60a5fa;
+            --muted: #94a3b8;
+            --glass: rgba(255,255,255,0.04);
+            --success:#16a34a;
+            --danger:#ef4444;
+            --radius:12px;
+        }
+        *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;}
+        html,body{height:100%;margin:0;background:
+            radial-gradient(800px 400px at 10% 10%, rgba(96,165,250,0.08), transparent 8%),
+            linear-gradient(180deg, rgba(15,23,36,1) 0%, rgba(2,6,23,1) 100%);
+            color:#e6eef8; -webkit-font-smoothing:antialiased;}
+        .container{max-width:1100px;margin:36px auto;padding:28px;display:grid;grid-template-columns:1fr 380px;gap:22px;}
+        header{grid-column:1/-1;display:flex;align-items:center;gap:18px}
+        .logo{
+            width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,var(--accent2),var(--accent1));
+            display:flex;align-items:center;justify-content:center;font-weight:700;color:#072040;font-size:22px;box-shadow:0 6px 24px rgba(6,8,22,0.6);
+        }
+        h1{margin:0;font-size:20px}
+        p.lead{margin:0;color:var(--muted);font-size:13px}
+        /* left card - form */
+        .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:var(--radius);padding:18px;box-shadow: 0 6px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+        form .row{display:flex;gap:12px;margin-bottom:12px}
+        label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+        input[type="text"], input[type="email"], select, textarea{
+            width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit;font-size:14px;
+            outline:none;
+        }
+        textarea{min-height:100px;resize:vertical}
+        .dropzone{
+            border:2px dashed rgba(255,255,255,0.05);border-radius:10px;padding:18px;text-align:center;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+            transition:all .18s ease;cursor:pointer;color:var(--muted)
+        }
+        .dropzone.hover{border-color:rgba(96,165,250,0.6);box-shadow:0 8px 30px rgba(96,165,250,0.06)}
+        .files-preview{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+        .file-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02)}
+        .file-icon{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,rgba(96,165,250,0.14),rgba(110,231,183,0.06));display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent2);font-size:12px}
+        .file-meta{flex:1}
+        .file-actions{display:flex;gap:8px}
+        button.primary{
+            background:linear-gradient(90deg,var(--accent2),var(--accent1));border:none;color:#052033;padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer;box-shadow:0 8px 30px rgba(96,165,250,0.12)
+        }
+        button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;color:var(--muted);cursor:pointer}
+        .note{font-size:12px;color:var(--muted);margin-top:8px}
+        /* right column - submissions */
+        .side{display:flex;flex-direction:column;gap:14px;position:relative}
+        .stats{display:flex;gap:12px}
+        .stat{flex:1;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:12px;border-radius:10px;text-align:center}
+        .stat .num{font-weight:700;font-size:18px}
+        .list{max-height:560px;overflow:auto;padding-right:6px}
+        .submission{display:flex;gap:12px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02);align-items:center}
+        .sub-meta{flex:1}
+        .sub-meta h4{margin:0;font-size:14px}
+        .sub-meta p{margin:6px 0 0 0;color:var(--muted);font-size:13px}
+        .sub-actions{display:flex;flex-direction:column;gap:8px}
+        .chip{background:rgba(96,165,250,0.06);padding:6px 8px;border-radius:999px;font-size:12px;color:var(--accent2)}
+        .progress-wrap{margin-top:12px}
+        .progress{height:10px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden}
+        .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent1),var(--accent2));transition:width .18s linear}
+        .small{font-size:12px;color:var(--muted)}
+        footer{grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
+        /* responsive */
+        @media (max-width:980px){.container{grid-template-columns:1fr;padding:18px}.side{order:2}.card{order:1}}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">AS</div>
+            <div>
+                <h1>Assignment Submission Portal</h1>
+                <p class="lead">Submit assignments quickly. Supports drag & drop, multiple files, and local history.</p>
+            </div>
+        </header>
+
+        <section class="card">
+            <form id="submitForm" autocomplete="off">
+                <div class="row">
+                    <div style="flex:1">
+                        <label for="studentName">Student name</label>
+                        <input id="studentName" type="text" placeholder="Jane Doe" required>
+                    </div>
+                    <div style="width:240px">
+                        <label for="studentEmail">Email</label>
+                        <input id="studentEmail" type="email" placeholder="jane@school.edu" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div style="flex:1">
+                        <label for="course">Course</label>
+                        <select id="course" required>
+                            <option value="">Select course</option>
+                            <option>CS101 - Intro to Programming</option>
+                            <option>MATH201 - Calculus II</option>
+                            <option>ENG150 - Technical Writing</option>
+                            <option>HIST210 - World History</option>
+                        </select>
+                    </div>
+                    <div style="width:240px">
+                        <label for="title">Assignment title</label>
+                        <input id="title" type="text" placeholder="Assignment 1 - Loops" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="notes">Notes / Comments (optional)</label>
+                    <textarea id="notes" placeholder="Any notes for the instructor..."></textarea>
+                </div>
+
+                <div style="margin-top:12px">
+                    <label>Files</label>
+                    <div id="dropzone" class="dropzone" tabindex="0">
+                        <div style="font-weight:600">Drag & drop files here or click to browse</div>
+                        <div class="note">PDF, DOCX, ZIP, PNG, JPG — max combined 12 MB</div>
+                        <input id="fileInput" type="file" multiple style="display:none" accept=".pdf,.doc,.docx,.zip,.png,.jpg,.jpeg">
+                    </div>
+                    <div id="filesPreview" class="files-preview"></div>
+                </div>
+
+                <div style="display:flex;gap:10px;align-items:center;margin-top:14px">
+                    <button type="submit" class="primary">Submit Assignment</button>
+                    <button id="clearBtn" type="button" class="ghost">Clear</button>
+                    <div style="flex:1"></div>
+                    <div class="small">Saved locally in your browser (demo).</div>
+                </div>
+            </form>
+
+            <div class="progress-wrap" id="uploadStatus" style="display:none">
+                <div class="small" id="uploadText">Uploading...</div>
+                <div class="progress" style="margin-top:8px"><i id="uploadBar"></i></div>
+            </div>
+        </section>
+
+        <aside class="side">
+            <div class="card stats">
+                <div class="stat">
+                    <div class="small">Submissions</div>
+                    <div class="num" id="count">0</div>
+                </div>
+                <div class="stat">
+                    <div class="small">Stored Size</div>
+                    <div class="num" id="size">0 KB</div>
+                </div>
+            </div>
+
+            <div class="card" style="padding:12px;">
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                    <div style="font-weight:700">Recent Submissions</div>
+                    <button id="clearAll" class="ghost" title="Remove all">Clear all</button>
+                </div>
+                <div class="list" id="submissionsList" style="margin-top:12px"></div>
+            </div>
+        </aside>
+
+        <footer>Local demo portal • Files are stored in your browser only. Not sent to a server.</footer>
+    </div>
+
+    <script>
+        /* Simple client-side submission demo with localStorage */
+        const MAX_BYTES = 12 * 1024 * 1024; // 12 MB combined
+        const allowed = ['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/zip','image/png','image/jpeg'];
+
+        const drop = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('filesPreview');
+        const form = document.getElementById('submitForm');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const uploadBar = document.getElementById('uploadBar');
+        const uploadText = document.getElementById('uploadText');
+
+        let files = [];
+
+        function bytesToKb(n){ return Math.round(n/1024); }
+        function humanBytes(n){
+            if(n<1024) return n+' B';
+            if(n<1024*1024) return (n/1024).toFixed(1)+' KB';
+            return (n/1024/1024).toFixed(2)+' MB';
+        }
+
+        function updatePreview(){
+            preview.innerHTML = '';
+            files.forEach((f, idx) => {
+                const el = document.createElement('div');
+                el.className = 'file-item';
+                el.innerHTML = `
+                    <div class="file-icon">${(f.name.split('.').pop()||'').toUpperCase()}</div>
+                    <div class="file-meta">
+                        <div style="font-weight:600">${f.name}</div>
+                        <div class="small">${humanBytes(f.size)} • ${f.type || 'unknown'}</div>
+                    </div>
+                    <div class="file-actions">
+                        <button data-i="${idx}" class="ghost" title="Remove">Remove</button>
+                    </div>
+                `;
+                preview.appendChild(el);
+            });
+        }
+
+        drop.addEventListener('click', ()=> fileInput.click());
+        fileInput.addEventListener('change', e => {
+            handleFiles([...e.target.files]);
+            fileInput.value = '';
+        });
+
+        ['dragenter','dragover'].forEach(evt=>{
+            drop.addEventListener(evt, e=>{ e.preventDefault(); drop.classList.add('hover'); });
+        });
+        ['dragleave','drop'].forEach(evt=>{
+            drop.addEventListener(evt, e=>{ drop.classList.remove('hover'); });
+        });
+        drop.addEventListener('drop', e=>{
+            e.preventDefault();
+            const dt = e.dataTransfer;
+            if(dt && dt.files) handleFiles([...dt.files]);
+        });
+
+        preview.addEventListener('click', e=>{
+            const btn = e.target.closest('button[data-i]');
+            if(!btn) return;
+            const i = Number(btn.dataset.i);
+            files.splice(i,1);
+            updatePreview();
+        });
+
+        function handleFiles(newFiles){
+            newFiles.forEach(f=>{
+                if(!allowed.includes(f.type) && !f.name.match(/\.(pdf|docx?|zip|png|jpe?g)$/i)) return;
+                files.push(f);
+            });
+            // enforce combined size
+            const total = files.reduce((s,f)=>s+f.size,0);
+            if(total > MAX_BYTES){
+                alert('Files exceed total allowed size of 12 MB. Remove some files.');
+                files = files.slice(0,1); // quick fallback
+            }
+            updatePreview();
+        }
+
+        // localStorage utilities
+        function loadSubmissions(){
+            const raw = localStorage.getItem('submissions_demo');
+            return raw ? JSON.parse(raw) : [];
+        }
+        function saveSubmissions(arr){
+            localStorage.setItem('submissions_demo', JSON.stringify(arr));
+            renderSubmissions();
+        }
+
+        function calculateStoredSize(){
+            const s = localStorage.getItem('submissions_demo') || '';
+            return s.length;
+        }
+
+        function renderSubmissions(){
+            const list = document.getElementById('submissionsList');
+            const arr = loadSubmissions();
+            document.getElementById('count').textContent = arr.length;
+            document.getElementById('size').textContent = bytesToKb(calculateStoredSize()) + ' KB';
+            list.innerHTML = '';
+            if(arr.length===0){ list.innerHTML = '<div class="small" style="color:var(--muted)">No submissions yet.</div>'; return; }
+            arr.slice().reverse().forEach((s, idx) => {
+                const item = document.createElement('div');
+                item.className = 'submission';
+                const filesCount = s.files.length;
+                item.innerHTML = `
+                    <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent2),var(--accent1));display:flex;align-items:center;justify-content:center;color:#052033;font-weight:700">${filesCount}</div>
+                    <div class="sub-meta">
+                        <h4>${escapeHtml(s.title)}</h4>
+                        <p>${escapeHtml(s.student)} • ${escapeHtml(s.course)} — <span class="small">${new Date(s.time).toLocaleString()}</span></p>
+                    </div>
+                    <div class="sub-actions">
+                        <div style="display:flex;gap:8px">
+                            <button class="ghost" data-action="view" data-id="${s.id}">View</button>
+                            <button class="ghost" data-action="remove" data-id="${s.id}">Delete</button>
+                        </div>
+                        <div style="margin-top:6px" class="small">${s.files.map(f=>escapeHtml(f.name)).join(', ')}</div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function escapeHtml(str=''){ return String(str).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+        document.getElementById('submissionsList').addEventListener('click', e=>{
+            const btn = e.target.closest('button[data-action]');
+            if(!btn) return;
+            const id = btn.dataset.id;
+            const action = btn.dataset.action;
+            if(action==='remove'){
+                if(!confirm('Delete this submission?')) return;
+                const arr = loadSubmissions().filter(s=>s.id!==id);
+                saveSubmissions(arr);
+            } else if(action==='view'){
+                const s = loadSubmissions().find(x=>x.id===id);
+                if(!s) return;
+                showSubmissionDetail(s);
+            }
+        });
+
+        document.getElementById('clearAll').addEventListener('click', ()=>{
+            if(confirm('Remove all stored submissions?')){ localStorage.removeItem('submissions_demo'); renderSubmissions(); }
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', ()=>{ form.reset(); files=[]; updatePreview(); });
+
+        function showSubmissionDetail(s){
+            // lightweight modal using alert with details and download links prompt
+            let txt = `Submission: ${s.title}\nStudent: ${s.student}\nCourse: ${s.course}\nTime: ${new Date(s.time).toLocaleString()}\n\nFiles:\n`;
+            s.files.forEach((f,i)=> txt += `${i+1}. ${f.name} (${humanBytes(f.size)})\n`);
+            txt += '\nTo download files, open the developer console and use the download links provided.';
+            alert(txt);
+            // place download links into console (for demo)
+            console.log('--- Submission files (demo) ---');
+            s.files.forEach(f=>{
+                const a = document.createElement('a');
+                a.href = f.data;
+                a.download = f.name;
+                console.log('File:', f.name, a.href.substring(0,60)+'...');
+            });
+            console.log('-------------------------------');
+        }
+
+        form.addEventListener('submit', async e=>{
+            e.preventDefault();
+            const name = document.getElementById('studentName').value.trim();
+            const email = document.getElementById('studentEmail').value.trim();
+            const course = document.getElementById('course').value;
+            const title = document.getElementById('title').value.trim();
+            const notes = document.getElementById('notes').value.trim();
+
+            if(!name || !email || !course || !title){ alert('Please fill required fields.'); return; }
+            if(files.length===0){ if(!confirm('No files attached. Submit anyway?')) return; }
+
+            // read files as data URLs
+            const combinedSize = files.reduce((s,f)=>s+f.size,0);
+            if(combinedSize > MAX_BYTES){ alert('Combined file size exceeds 12 MB. Remove some files.'); return; }
+
+            uploadStatus.style.display = 'block';
+            uploadText.textContent = 'Preparing files...';
+            uploadBar.style.width = '4%';
+
+            // read files sequentially to show progress
+            const fileDatas = [];
+            for(let i=0;i<files.length;i++){
+                uploadText.textContent = `Reading ${files[i].name} (${i+1}/${files.length})`;
+                const data = await readFileAsDataURL(files[i], p => {
+                    // p is progress (0-1). We'll combine with index to show a smooth bar
+                    const base = (i/files.length)*100;
+                    const w = base + p*(100/files.length);
+                    uploadBar.style.width = Math.min(100,w) + '%';
+                });
+                fileDatas.push({ name: files[i].name, type: files[i].type, size: files[i].size, data });
+            }
+
+            // simulate server upload
+            uploadText.textContent = 'Uploading...';
+            await fakeProgress(800);
+            uploadBar.style.width = '100%';
+            uploadText.textContent = 'Saving locally...';
+
+            // save to localStorage
+            const subs = loadSubmissions();
+            const entry = {
+                id: 's_'+Date.now()+'_'+Math.random().toString(36).slice(2,9),
+                student: name+' <'+email+'>',
+                course, title, notes, files: fileDatas, time: Date.now()
+            };
+            subs.push(entry);
+            saveSubmissions(subs);
+
+            // finish
+            uploadText.textContent = 'Completed';
+            setTimeout(()=>{ uploadStatus.style.display='none'; uploadBar.style.width='0%'; }, 900);
+            form.reset(); files=[]; updatePreview();
+        });
+
+        // helpers
+        function readFileAsDataURL(file, onProgress){
+            return new Promise((resolve, reject)=>{
+                const reader = new FileReader();
+                reader.onprogress = (e) => {
+                    if(e.lengthComputable && onProgress) onProgress(e.loaded/e.total);
+                };
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+        function fakeProgress(ms){
+            return new Promise(res=>{
+                const start = Date.now();
+                (function tick(){
+                    const p = Math.min(1, (Date.now()-start)/ms);
+                    uploadBar.style.width = Math.round(p*100)+'%';
+                    if(p<1) requestAnimationFrame(tick); else setTimeout(res,120);
+                })();
+            });
+        }
+
+        // init
+        renderSubmissions();
+    </script>
+</body>
+</html>
